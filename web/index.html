@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tea Leaf Diagnostics &amp; Hyperspectral Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Tea Leaf Diagnostics &amp; Hyperspectral Workbench</h1>
+          <p class="brand-subtitle">Assam Tea Pathology · EfficientNetV2-S &amp; 3D-CNN Swin Transformer</p>
+        </div>
+      </div>
+
+      <div class="telemetry-pills" id="header-pills">
+        <div class="pill"><span class="pill-dot"></span><span>Loading system status...</span></div>
+      </div>
+    </header>
+
+    <!-- Segmented Navigation Bar -->
+    <div class="nav-row">
+      <nav class="tabs-bar" role="tablist">
+        <button class="tab-btn active" data-tab="tab-rgb" role="tab">Disease Classifier</button>
+        <button class="tab-btn" data-tab="tab-hsi" role="tab">HSI Biochemical Analyser</button>
+        <button class="tab-btn" data-tab="tab-sys" role="tab">System Diagnostics</button>
+      </nav>
+    </div>
+
+    <!-- Tab 1: RGB Disease Classifier -->
+    <section id="tab-rgb" class="tab-panel active">
+      <div class="workspace-grid">
+
+        <!-- Left Rail: Input & Explicit Actions -->
+        <div class="card input-card">
+          <div class="card-header">
+            <h2 class="card-title">Leaf Image Input</h2>
+            <span id="input-status-pill" class="status-tag status-idle">No Image</span>
+          </div>
+
+          <input type="file" id="rgb-file-input" accept="image/png,image/jpeg,image/webp,image/bmp" class="hidden" />
+
+          <div id="rgb-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload tea leaf image">
+            <div id="dropzone-empty" class="dropzone-empty">
+              <div class="dropzone-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <div class="dropzone-title">Drop a tea leaf photograph or click to browse</div>
+              <div class="dropzone-sub">JPG, PNG, BMP, WEBP · Paste from clipboard with Ctrl+V</div>
+            </div>
+            <img id="rgb-preview" class="preview-img hidden" alt="Staged leaf preview" />
+          </div>
+
+          <div id="staged-meta" class="staged-meta hidden">
+            <span id="staged-filename" class="file-name">leaf.jpg</span>
+            <span id="staged-dims" class="file-dims">0 x 0 px</span>
+          </div>
+
+          <p class="hint-line">
+            Images are staged for inspection before inference. Click <strong>Classify Leaf</strong> to begin.
+          </p>
+
+          <div class="btn-row">
+            <button id="classify-btn" class="btn btn-primary" disabled>Classify Leaf</button>
+            <button id="clear-rgb-btn" class="btn btn-secondary" disabled>Clear</button>
+          </div>
+
+          <div id="samples-block" class="samples-block hidden">
+            <div class="section-kicker">Quick Test Samples</div>
+            <div id="samples-grid" class="samples-grid"></div>
+          </div>
+        </div>
+
+        <!-- Right Stage: Pre-scan Overview / Loading / Result -->
+        <div id="rgb-stage" class="card stage-card">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+
+      <!-- Analytical Visualizations (Revealed after scan) -->
+      <div id="rgb-viz-row" class="viz-grid hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Grad-CAM Spatial Attribution</h3>
+              <div class="card-sub">Model attention overlay highlighting diagnostic regions</div>
+            </div>
+            <div class="seg-group" id="cam-mode-group">
+              <button class="seg-btn active" data-mode="slider">Comparison</button>
+              <button class="seg-btn" data-mode="side">Side-by-Side</button>
+              <button class="seg-btn" data-mode="overlay">Overlay</button>
+              <button class="seg-btn" data-mode="original">Original</button>
+            </div>
+          </div>
+
+          <div class="cam-stage">
+            <div id="cam-viewport" class="cam-viewport">
+              <img id="cam-orig-img" class="cam-base-img" alt="Original leaf" />
+              <div id="cam-overlay-clip" class="cam-overlay-clip">
+                <img id="cam-heat-img" class="cam-heat-img" alt="Grad-CAM heatmap" />
+              </div>
+              <div id="cam-divider" class="cam-divider">
+                <div class="cam-handle" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 3 12 9 6"/>
+                    <polyline points="15 6 21 12 15 18"/>
+                  </svg>
+                </div>
+              </div>
+              <span id="cam-tag-left" class="cam-tag left">Original</span>
+              <span id="cam-tag-right" class="cam-tag right">Grad-CAM</span>
+            </div>
+
+            <div id="cam-side-grid" class="cam-side-grid hidden">
+              <div class="cam-side-pane">
+                <img id="cam-side-orig" class="cam-side-img" alt="Original leaf" />
+                <span class="cam-tag left">Original</span>
+              </div>
+              <div class="cam-side-pane">
+                <div class="cam-side-overlay-wrap">
+                  <img id="cam-side-base" class="cam-side-img" alt="Leaf base" />
+                  <img id="cam-side-heat" class="cam-heat-img" alt="Grad-CAM heatmap" />
+                </div>
+                <span class="cam-tag right">Grad-CAM</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cam-controls">
+            <label class="opacity-control">
+              <span>Overlay Opacity</span>
+              <input id="opacity-range" type="range" min="0" max="0.9" step="0.05" value="0.55" />
+              <span id="opacity-val" class="opacity-val">55%</span>
+            </label>
+            <button id="download-cam-btn" class="btn btn-secondary btn-sm">Download Overlay PNG</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Class Probability Distribution</h3>
+              <div class="card-sub">Softmax confidence ranking across pathology classes</div>
+            </div>
+            <div class="seg-group" id="prob-filter-group">
+              <button class="seg-btn active" data-filter="all">All 13 Classes</button>
+              <button class="seg-btn" data-filter="top6">Top 6</button>
+            </div>
+          </div>
+          <div id="prob-list" class="prob-list"></div>
+          <div class="prob-axis">
+            <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- In-Memory Session Scan History -->
+      <div id="history-card" class="card history-card hidden">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Recent Scans</h3>
+            <div class="card-sub">In-memory session log · not saved to disk</div>
+          </div>
+          <button id="clear-history-btn" class="btn btn-secondary btn-sm">Clear History</button>
+        </div>
+        <div id="history-strip" class="history-strip"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: HSI Biochemical Analyser -->
+    <section id="tab-hsi" class="tab-panel">
+      <div class="hsi-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Hyperspectral Cube Input</h2>
+              <div class="card-sub">Manual trigger · 64x64x30 PCA cubes</div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="hsi-sample-select">Quick Test Sample (hsi_test.csv)</label>
+            <select id="hsi-sample-select" class="select-input">
+              <option value="">-- Select a preprocessed test sample --</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="hsi-npy-input">Or Upload Preprocessed .npy Cube (64x64x30)</label>
+            <input id="hsi-npy-input" type="file" accept=".npy" class="file-input" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="hsi-tiff-input">Raw HSI TIFF (optional, 204 bands)</label>
+            <input id="hsi-tiff-input" type="file" accept=".tif,.tiff" class="file-input" />
+          </div>
+
+          <div class="btn-row">
+            <button id="hsi-analyse-btn" class="btn btn-primary" disabled>Analyse Cube</button>
+            <button id="hsi-clear-btn" class="btn btn-secondary" disabled>Clear</button>
+          </div>
+        </div>
+
+        <div id="hsi-stage" class="card">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+
+      <div id="hsi-spectrum-card" class="card spectrum-wrap hidden">
+        <div class="card-header">
+          <h3 id="spectrum-title" class="card-title">Spectral Profile</h3>
+          <span id="spectrum-hover" class="pill" style="font-family:var(--font-mono);font-size:12px;">Hover chart to inspect</span>
+        </div>
+        <svg id="spectrum-svg" class="spectrum-svg" viewBox="0 0 900 280" preserveAspectRatio="none"></svg>
+      </div>
+    </section>
+
+    <!-- Tab 3: System Diagnostics -->
+    <section id="tab-sys" class="tab-panel">
+      <div id="diagnostics-container"></div>
+    </section>
+
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

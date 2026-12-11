@@ -1,0 +1,32 @@
+{
+  "classes": [
+    "healthy",
+    "blister_blight",
+    "brown_blight",
+    "leaf_red_rust",
+    "red_spider_mite",
+    "tea_mosquito_bug",
+    "gray_blight",
+    "algal_leaf_spot",
+    "anthracnose",
+    "bird_eye_spot",
+    "white_spot",
+    "green_mirid_bug",
+    "helopeltis"
+  ],
+  "disease_to_idx": {
+    "healthy": 0,
+    "blister_blight": 1,
+    "brown_blight": 2,
+    "leaf_red_rust": 3,
+    "red_spider_mite": 4,
+    "tea_mosquito_bug": 5,
+    "gray_blight": 6,
+    "algal_leaf_spot": 7,
+    "anthracnose": 8,
+    "bird_eye_spot": 9,
+    "white_spot": 10,
+    "green_mirid_bug": 11,
+    "helopeltis": 12
+  }
+}

@@ -1,0 +1,60 @@
+# ============================================================
+# TEA LEAF DIAGNOSTICS & HYPERSPECTRAL WORKBENCH
+# Python dependencies (Python 3.11+ / tested on Python 3.14)
+# ============================================================
+#
+# 1) Install PyTorch FIRST (choose GPU CUDA 12.6 or CPU):
+#    GPU (NVIDIA CUDA 12.6):
+#      pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu126
+#    CPU-only (no NVIDIA GPU):
+#      pip install torch torchvision torchaudio
+#
+# 2) Then install the rest of the requirements:
+#      pip install -r requirements.txt
+# ============================================================
+
+# Web Workbench UI (FastAPI + Uvicorn)
+fastapi>=0.115.0
+uvicorn>=0.32.0
+python-multipart>=0.0.12
+
+# Pretrained Model Hub
+# Note: huggingface-hub<1.0 avoids the removed repo_type_and_id_from_hf_id error with timm 1.0.9
+timm==1.0.9
+huggingface-hub>=0.24.0,<1.0.0
+transformers>=4.44.0
+
+# Hyperspectral Image Processing
+spectral>=0.23.1
+tifffile>=2024.9.20
+h5py>=3.12.0
+
+# Data Processing & Scientific Computing
+numpy>=2.0.0
+pandas>=2.2.0
+scipy>=1.14.0
+scikit-learn>=1.5.0
+joblib>=1.4.0
+
+# Computer Vision & Augmentation
+# Note: src/dataset.py uses albumentations 2.x RandomResizedCrop(size=(h, w)) API
+opencv-python>=4.10.0
+Pillow>=11.0.0
+albumentations>=2.0.0
+
+# Visualization & Explainability
+matplotlib>=3.9.0
+seaborn>=0.13.2
+grad-cam>=1.5.4
+einops>=0.8.0
+
+# Training Utilities
+tensorboard>=2.18.0
+tqdm>=4.66.0
+torchmetrics>=1.6.0
+
+# Documentation & Export
+python-docx>=1.1.0
+python-dotenv>=1.0.1
+pyyaml>=6.0.2
+requests>=2.32.0
